@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeConnect | Community Reporting Portal</title>
+
+<style>
+:root {
+    --primary: #1e3a8a;
+    --secondary: #dc2626;
+    --light: #f8fafc;
+    --dark: #0f172a;
+    --gray: #64748b;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    background-color: var(--light);
+    color: var(--dark);
+}
+
+header {
+    background: white;
+    padding: 1rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+nav a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: var(--gray);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+nav a:hover { color: var(--primary); }
+
+.hero {
+    background: linear-gradient(rgba(30, 58, 138, 0.8), rgba(30, 58, 138, 0.8)),
+    url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    color: white;
+    padding: 80px 5%;
+    text-align: center;
+}
+
+.btn {
+    padding: 12px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-report { background: var(--secondary); color: white; }
+.btn-track { background: white; color: var(--primary); }
+
+.section {
+    padding: 50px 5%;
+    display: none;
+}
+
+.active { display: block; }
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 2rem;
+    margin-top: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a class="logo">🛡️ SafeConnect</a>
+    <nav>
+        <a onclick="showSection('home')">Home</a>
+        <a onclick="showSection('report')">File Report</a>
+        <a onclick="showSection('track')">Track Case</a>
+        <a onclick="showSection('signup')" id="signupNav">Sign Up</a>
+        <a onclick="showSection('login')" id="loginNav">Login</a>
+        <a onclick="logout()" id="logoutNav" style="display:none;">Logout</a>
+    </nav>
+</header>
+
+<!-- HOME -->
+<section id="home" class="active hero">
+    <h1>Building a Safer Neighborhood, Together.</h1>
+    <p>Report incidents anonymously and track cases securely.</p>
+    <br>
+    <button class="btn btn-report" onclick="showSection('report')">File a New Report</button>
+    <button class="btn btn-track" onclick="showSection('track')">Track My Case</button>
+</section>
+
+<!-- REPORT FORM -->
+<section id="report" class="section">
+    <div class="card">
+        <h2>File a New Report</h2>
+        <form id="reportForm">
+            <label>Incident Type</label>
+            <select required>
+                <option value="">Select Type</option>
+                <option>Theft</option>
+                <option>Harassment</option>
+                <option>Vandalism</option>
+                <option>Other</option>
+            </select>
+
+            <label>Description</label>
+            <textarea required placeholder="Describe the incident..."></textarea>
+
+            <label>Location</label>
+            <input type="text" required placeholder="Enter location">
+
+            <button class="btn btn-report" type="submit">Submit Report</button>
+        </form>
+        <p id="reportSuccess" style="color:green;"></p>
+    </div>
+</section>
+
+<!-- TRACK CASE -->
+<section id="track" class="section">
+    <div class="card">
+        <h2>Track Your Case</h2>
+        <input type="text" id="caseIdInput" placeholder="Enter Case ID">
+        <button class="btn btn-track" onclick="trackCase()">Track</button>
+        <p id="caseResult"></p>
+    </div>
+</section>
+
+<!-- LOGIN SECTION -->
+<section id="login" class="section">
+    <div class="card">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <label>Username</label>
+            <input type="text" id="username" required placeholder="Enter username">
+
+            <label>Password</label>
+            <input type="password" id="password" required placeholder="Enter password">
+
+            <button class="btn btn-report" type="submit">Login</button>
+        </form>
+        <p id="loginMessage"></p>
+    </div>
+</section>
+
+<!-- SIGN UP SECTION -->
+<section id="signup" class="section">
+    <div class="card">
+        <h2>Sign Up</h2>
+        <form id="signupForm">
+            <label>Username</label>
+            <input type="text" id="newUsername" required placeholder="Enter username">
+
+            <label>Password</label>
+            <input type="password" id="newPassword" required placeholder="Enter password">
+
+            <button class="btn btn-report" type="submit">Sign Up</button>
+        </form>
+        <p id="signupMessage"></p>
+    </div>
+</section>
+
+<footer>
+    <p>&copy; 2026 SafeConnect Community Portal</p>
+</footer>
+
+<script>
+
+// ================== SECTION CONTROL ==================
+function showSection(sectionId) {
+
+    if((sectionId === "report" || sectionId === "track") &&
+        localStorage.getItem("isLoggedIn") !== "true") {
+        alert("⚠️ Please login first!");
+        sectionId = "login";
+    }
+
+    document.querySelectorAll('section').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    document.getElementById(sectionId).classList.add('active');
+}
+
+// ================== REPORT SUBMIT ==================
+document.getElementById("reportForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    if(localStorage.getItem("isLoggedIn") !== "true") {
+        alert("⚠️ Please login first!");
+        showSection('login');
+        return;
+    }
+
+    let currentUser = localStorage.getItem("currentUser");
+    let caseId = "SC" + Math.floor(Math.random() * 100000);
+
+    // Save per user
+    let userReports = JSON.parse(localStorage.getItem("reports_" + currentUser) || "{}");
+    userReports[caseId] = "Under Review";
+    localStorage.setItem("reports_" + currentUser, JSON.stringify(userReports));
+
+    document.getElementById("reportSuccess").innerHTML =
+        "✅ Report Submitted Successfully! Your Case ID: <strong>" + caseId + "</strong>";
+
+    this.reset();
+});
+
+// ================== TRACK CASE ==================
+function trackCase() {
+    if(localStorage.getItem("isLoggedIn") !== "true") {
+        alert("⚠️ Please login first!");
+        showSection('login');
+        return;
+    }
+
+    let currentUser = localStorage.getItem("currentUser");
+    let caseId = document.getElementById("caseIdInput").value;
+
+    let userReports = JSON.parse(localStorage.getItem("reports_" + currentUser) || "{}");
+    let status = userReports[caseId];
+
+    if(status) {
+        document.getElementById("caseResult").innerHTML =
+            "📄 Case Status: <strong>" + status + "</strong>";
+    } else {
+        document.getElementById("caseResult").innerHTML =
+            "❌ Case ID not found.";
+    }
+}
+
+// ================== SIGN UP ==================
+document.getElementById("signupForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let username = document.getElementById("newUsername").value;
+    let password = document.getElementById("newPassword").value;
+
+    if(localStorage.getItem("user_" + username)) {
+        document.getElementById("signupMessage").style.color = "red";
+        document.getElementById("signupMessage").innerHTML = "❌ Username already exists.";
+        return;
+    }
+
+    localStorage.setItem("user_" + username, password);
+    document.getElementById("signupMessage").style.color = "green";
+    document.getElementById("signupMessage").innerHTML = "✅ Sign Up Successful! You can now login.";
+
+    this.reset();
+
+    setTimeout(() => {
+        showSection('login');
+    }, 1000);
+});
+
+// ================== LOGIN ==================
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
+
+    let storedPassword = localStorage.getItem("user_" + username);
+    if(storedPassword && storedPassword === password) {
+
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("currentUser", username);
+
+        document.getElementById("loginMessage").style.color = "green";
+        document.getElementById("loginMessage").innerHTML = "✅ Login Successful!";
+
+        document.getElementById("loginNav").style.display = "none";
+        document.getElementById("signupNav").style.display = "none";
+        document.getElementById("logoutNav").style.display = "inline";
+
+        setTimeout(() => {
+            showSection('home');
+        }, 1000);
+
+    } else {
+        document.getElementById("loginMessage").style.color = "red";
+        document.getElementById("loginMessage").innerHTML = "❌ Invalid Credentials";
+    }
+});
+
+// ================== LOGOUT ==================
+function logout() {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("currentUser");
+
+    document.getElementById("loginNav").style.display = "inline";
+    document.getElementById("signupNav").style.display = "inline";
+    document.getElementById("logoutNav").style.display = "none";
+
+    alert("You have been logged out.");
+    showSection('home');
+}
+
+// ================== CHECK LOGIN ON LOAD ==================
+window.onload = function() {
+    if(localStorage.getItem("isLoggedIn") === "true") {
+        document.getElementById("loginNav").style.display = "none";
+        document.getElementById("signupNav").style.display = "none";
+        document.getElementById("logoutNav").style.display = "inline";
+    }
+};
+</script>
+
+</body>
+</html>
